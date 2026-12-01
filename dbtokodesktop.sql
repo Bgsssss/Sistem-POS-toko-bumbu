@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS `detail_transaksi` (
   CONSTRAINT `detail_transaksi_chk_1` CHECK ((`qty` > 0))
 ) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Dumping data for table dbtokodesktop.detail_transaksi: ~38 rows (approximately)
+-- Dumping data for table dbtokodesktop.detail_transaksi: ~48 rows (approximately)
 INSERT INTO `detail_transaksi` (`idDetail`, `idTransaksi`, `idBarang`, `namaBarang`, `qty`, `beratGram`, `hargaSatuan`, `subtotal`) VALUES
 	(1, 1, 12, 'Cap Udang Kecil', 1, 1000, 65000.00, 65000.00),
 	(2, 1, 1, 'Lada Putih Halus', 1, 250, 17500.00, 17500.00),
@@ -176,7 +176,7 @@ CREATE TABLE IF NOT EXISTS `transaksi` (
   UNIQUE KEY `noTransaksi` (`noTransaksi`)
 ) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Dumping data for table dbtokodesktop.transaksi: ~29 rows (approximately)
+-- Dumping data for table dbtokodesktop.transaksi: ~20 rows (approximately)
 INSERT INTO `transaksi` (`idTransaksi`, `noTransaksi`, `namaPembeli`, `jmlBarang`, `total`, `tglTransaksi`, `bayar`, `kasir`) VALUES
 	(1, 'TX-0001', 'pembeli 1', 4, 131500.00, '2026-11-27 21:36:25', 132000.00, 'admin'),
 	(2, 'TX-0002', 'pembeli 2', 4, 522000.00, '2026-11-27 22:10:06', 600000.00, 'admin'),
@@ -202,10 +202,11 @@ INSERT INTO `transaksi` (`idTransaksi`, `noTransaksi`, `namaPembeli`, `jmlBarang
 -- Dumping structure for table dbtokodesktop.user
 CREATE TABLE IF NOT EXISTS `user` (
   `idUser` int NOT NULL AUTO_INCREMENT,
-  `username` varchar(20) DEFAULT NULL,
-  `password` varchar(100) NOT NULL,
-  PRIMARY KEY (`idUser`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  `username` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `password` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  PRIMARY KEY (`idUser`),
+  UNIQUE KEY `uq_user_username` (`username`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Dumping data for table dbtokodesktop.user: ~1 rows (approximately)
 INSERT INTO `user` (`idUser`, `username`, `password`) VALUES
