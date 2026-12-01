@@ -49,7 +49,6 @@ public class controllerKasir {
             return;
         }
 
-        
         int[] kelipatan = {1, 2, 3, 4, 8};
         String[] pilihan = new String[kelipatan.length];
         for (int i = 0; i < kelipatan.length; i++) {
@@ -164,6 +163,16 @@ public class controllerKasir {
             Dialog.peringatan(vK, "Uang bayar harus berupa angka bulat");
             return false;
         }
+
+        long totalBelanja = 0;
+        for (Kasir.Item it : items) {
+            totalBelanja += it.subtotal();
+        }
+        if (bayar < totalBelanja) {
+            Dialog.peringatan(vK, "Uang bayar kurang dari total belanja!");
+            return false;
+        }
+        
         Kasir k = new Kasir();
         boolean ok = k.simpanTransaksi(vK.getNamaPembeli().getText().trim(), items, bayar, Sesi.namaKasir);
         if (ok) {

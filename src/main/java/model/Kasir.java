@@ -87,16 +87,18 @@ public class Kasir {
 
             // 1) header transaksi
             long idTrx = 0;
-            String sqlT = "INSERT INTO transaksi (namaPembeli, jmlBarang, total, tglTransaksi, bayar, kasir) "
-                    + "VALUES (?, ?, ?, ?, ?, ?)";
+                        String sqlT = "INSERT INTO transaksi (noTransaksi, namaPembeli, jmlBarang, total, tglTransaksi, bayar, kasir) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?)";
             try (PreparedStatement ps = c.prepareStatement(sqlT, Statement.RETURN_GENERATED_KEYS)) {
-                ps.setString(1, namaPembeli);
-                ps.setString(2, String.valueOf(jumlah));
-                ps.setBigDecimal(3, BigDecimal.valueOf(total));
+                // nomor sementara (unik, 16 karakter); diganti TX-xxxx pada UPDATE di bawah
+                ps.setString(1, "TMP-" + java.util.UUID.randomUUID().toString().substring(0, 12));
+                ps.setString(2, namaPembeli);
+                ps.setString(3, String.valueOf(jumlah));
+                ps.setBigDecimal(4, BigDecimal.valueOf(total));
                 LocalDateTime sekarang = LocalDateTime.now();
-                ps.setTimestamp(4, Timestamp.valueOf(sekarang));
-                ps.setBigDecimal(5, BigDecimal.valueOf(bayar));
-                ps.setString(6, kasir);
+                ps.setTimestamp(5, Timestamp.valueOf(sekarang));
+                ps.setBigDecimal(6, BigDecimal.valueOf(bayar));
+                ps.setString(7, kasir);
                 this.waktu = sekarang;
                 ps.executeUpdate();
                 try (ResultSet rs = ps.getGeneratedKeys()) {

@@ -53,6 +53,26 @@ public class viewPendapatan extends javax.swing.JInternalFrame {
         labelTotalHarga.setForeground(Tema.MERAH);
     }
 
+    private boolean tanggalValid() {
+        java.util.Date dari = tglDari.getDate();
+        java.util.Date sampai = tglSampai.getDate();
+        if (dari == null || sampai == null) {
+            JOptionPane.showMessageDialog(null, "Pilih tanggal dulu!");
+            return false;
+        }
+        if (sampai.before(dari)) {
+            JOptionPane.showMessageDialog(null,
+                    "Tanggal akhir tidak boleh lebih awal dari tanggal awal");
+            return false;
+        }
+        if (dari.after(new java.util.Date())) {
+            JOptionPane.showMessageDialog(null,
+                    "Tanggal awal tidak boleh melewati hari ini");
+            return false;
+        }
+        return true;
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -249,13 +269,12 @@ public class viewPendapatan extends javax.swing.JInternalFrame {
     private void tombolFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tombolFilterActionPerformed
         // TODO add your handling code here:
         try {
-            Connection conn = new Koneksi().getConnect();
 
-            // validasi tanggal
-            if (tglDari.getDate() == null || tglSampai.getDate() == null) {
-                JOptionPane.showMessageDialog(null, "Pilih tanggal dulu!");
+            if (!tanggalValid()) {
                 return;
             }
+
+            Connection conn = new Koneksi().getConnect();
 
             java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd");
             String dari = sdf.format(tglDari.getDate());
@@ -291,8 +310,8 @@ public class viewPendapatan extends javax.swing.JInternalFrame {
             if (rsTotal.next()) {
                 double totalAll = rsTotal.getDouble("totalAll");
                 labelTotalHarga.setText(new java.text.DecimalFormat("#,##0",
-                    new java.text.DecimalFormatSymbols(java.util.Locale.forLanguageTag("id-ID")))
-                    .format(totalAll));
+                        new java.text.DecimalFormatSymbols(java.util.Locale.forLanguageTag("id-ID")))
+                        .format(totalAll));
             }
 
         } catch (Exception e) {
@@ -308,8 +327,7 @@ public class viewPendapatan extends javax.swing.JInternalFrame {
         // TODO add your handling code here:
         try {
             // Validasi tanggal dulu
-            if (tglDari.getDate() == null || tglSampai.getDate() == null) {
-                JOptionPane.showMessageDialog(null, "Pilih tanggal terlebih dahulu!");
+            if (!tanggalValid()) {
                 return;
             }
 
@@ -333,6 +351,9 @@ public class viewPendapatan extends javax.swing.JInternalFrame {
             JasperReport jr = JasperCompileManager.compileReport(is);
             JasperPrint jp = JasperFillManager.fillReport(jr, parameter, conn);
             JasperViewer.viewReport(jp, false);
+
+            System.out.println("Dari: " + tglDari.getDate());
+            System.out.println("Sampai: " + tglSampai.getDate());
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, e.getMessage());

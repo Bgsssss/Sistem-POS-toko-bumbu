@@ -54,33 +54,28 @@ public class controllerUser {
         }
     }
 
-    /** @return username jika login benar, null jika salah. */
-    public static String verifikasi(String username, String passwordPlain) throws SQLException {
-        String sql = "SELECT idUser, username, password FROM `user` WHERE username=?";
+        public static String verifikasi(String username, String passwordPlain) throws SQLException {
+        if (username == null || username.trim().isEmpty()
+                || passwordPlain == null || passwordPlain.isEmpty()) {
+            return null;
+        }
+        String sql = "SELECT username, password FROM `user` WHERE username=?";
         try (PreparedStatement ps = Koneksi.getConnect().prepareStatement(sql)) {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
                     return null;
                 }
-                String tersimpan = rs.getString("password");
-                int id = rs.getInt("idUser");
-                String nama = rs.getString("username");
-
-                if (tersimpan != null && tersimpan.startsWith("$2")) {
-                    try {
-                        return BCrypt.checkpw(passwordPlain, tersimpan) ? nama : null;
-                    } catch (IllegalArgumentException e) {
-                        return null; // hash rusak / format tidak dikenal
-                    }
+                String hash = rs.getString("password");
+                if (hash == null || !hash.startsWith("$2")) {
+                    return null; // bukan hash BCrypt: ditolak
                 }
-
-                // Akun lama (password masih teks biasa): cocokkan, lalu langsung upgrade ke BCrypt.
-                if (tersimpan != null && tersimpan.equals(passwordPlain)) {
-                    upgradeKeBcrypt(id, passwordPlain);
-                    return nama;
+                try {
+                    return BCrypt.checkpw(passwordPlain, hash)
+                            ? rs.getString("username") : null;
+                } catch (IllegalArgumentException e) {
+                    return null;
                 }
-                return null;
             }
         }
     }
