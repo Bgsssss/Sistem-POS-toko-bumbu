@@ -79,14 +79,4 @@ public class controllerUser {
             }
         }
     }
-
-    private static void upgradeKeBcrypt(int idUser, String passwordPlain) throws SQLException {
-        String hash = BCrypt.hashpw(passwordPlain, BCrypt.gensalt(LOG_ROUNDS));
-        try (PreparedStatement ps = Koneksi.getConnect()
-                .prepareStatement("UPDATE `user` SET password=? WHERE idUser=?")) {
-            ps.setString(1, hash);
-            ps.setInt(2, idUser);
-            ps.executeUpdate();
-        }
-    }
 }
